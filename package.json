@@ -1,0 +1,20 @@
+{
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "cors": "^2.8.6",
+    "docxtemplater": "^3.68.3",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "fs": "^0.0.1-security",
+    "mongoose": "^9.2.3",
+    "multer": "^2.0.2",
+    "nodemon": "^3.1.14",
+    "path": "^0.12.7",
+    "pizzip": "^3.2.0"
+  }
+}
