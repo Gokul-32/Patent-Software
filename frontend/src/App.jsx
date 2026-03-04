@@ -1,10 +1,42 @@
 import React, { useState } from 'react';
 import DocumentForm from './components/DocumentForm';
 import FigureUpload from './components/FigureUpload';
-import { FileText, FileImage, Sparkles } from 'lucide-react';
+import DocumentList from './components/DocumentList';
+import { FileText, List, Sparkles, LogOut, Users } from 'lucide-react';
+import Login from './components/Login';
+import UserList from './components/UserList';
 
 function App() {
-  const [activeTab, setActiveTab] = useState('documents');
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')));
+  const [activeTab, setActiveTab] = useState(user?.role === 'admin' ? 'records' : 'documents');
+  const [editingDoc, setEditingDoc] = useState(null);
+
+  const handleLoginSuccess = (data) => {
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    setUser(data.user);
+    setActiveTab(data.user.role === 'admin' ? 'records' : 'documents');
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+  };
+
+  if (!user) {
+    return <Login onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  const handleEdit = (doc) => {
+    setEditingDoc(doc);
+    setActiveTab('documents');
+  };
+
+  const handleCancelEdit = () => {
+    setEditingDoc(null);
+    setActiveTab('records');
+  };
 
   return (
     <div style={{ padding: '2rem 1rem' }}>
@@ -27,7 +59,7 @@ function App() {
           <Sparkles color="white" size={32} />
         </div>
         <h1 style={{ fontSize: '3rem', letterSpacing: '-0.02em', background: 'linear-gradient(to right, #fff, #94a3b8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          Patent Form
+          PatentForge
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1.25rem', maxWidth: '600px', margin: '0 auto' }}>
           The ultimate engine for rapid patent documentation and figure generation.
@@ -52,33 +84,69 @@ function App() {
           display: 'flex',
           gap: '0.5rem'
         }}>
+          {(user.role !== 'admin' || editingDoc) && (
+            <button
+              onClick={() => { setActiveTab('documents'); setEditingDoc(null); }}
+              style={{
+                background: activeTab === 'documents' ? 'var(--primary)' : 'transparent',
+                borderRadius: '14px',
+                padding: '0.75rem 1.5rem',
+                boxShadow: activeTab === 'documents' ? '0 4px 12px rgba(99, 102, 241, 0.3)' : 'none'
+              }}
+            >
+              <FileText size={18} /> {editingDoc ? 'Edit Record' : 'Patent Details'}
+            </button>
+          )}
+          {user.role === 'admin' && (
+            <>
+              <button
+                onClick={() => setActiveTab('records')}
+                style={{
+                  background: activeTab === 'records' ? 'var(--primary)' : 'transparent',
+                  borderRadius: '14px',
+                  padding: '0.75rem 1.5rem',
+                  boxShadow: activeTab === 'records' ? '0 4px 12px rgba(99, 102, 241, 0.3)' : 'none'
+                }}
+              >
+                <List size={18} /> Records
+              </button>
+              <button
+                onClick={() => setActiveTab('users')}
+                style={{
+                  background: activeTab === 'users' ? 'var(--primary)' : 'transparent',
+                  borderRadius: '14px',
+                  padding: '0.75rem 1.5rem',
+                  boxShadow: activeTab === 'users' ? '0 4px 12px rgba(99, 102, 241, 0.3)' : 'none'
+                }}
+              >
+                <Users size={18} /> Users
+              </button>
+            </>
+          )}
           <button
-            onClick={() => setActiveTab('documents')}
+            onClick={handleLogout}
             style={{
-              background: activeTab === 'documents' ? 'var(--primary)' : 'transparent',
+              background: 'rgba(239, 68, 68, 0.1)',
+              color: '#ef4444',
               borderRadius: '14px',
               padding: '0.75rem 1.5rem',
-              boxShadow: activeTab === 'documents' ? '0 4px 12px rgba(99, 102, 241, 0.3)' : 'none'
             }}
           >
-            <FileText size={18} /> Patent Details
-          </button>
-          <button
-            onClick={() => setActiveTab('figures')}
-            style={{
-              background: activeTab === 'figures' ? 'var(--accent)' : 'transparent',
-              borderRadius: '14px',
-              padding: '0.75rem 1.5rem',
-              boxShadow: activeTab === 'figures' ? '0 4px 12px rgba(16, 185, 129, 0.3)' : 'none'
-            }}
-          >
-            <FileImage size={18} /> Figure Upload
+            <LogOut size={18} /> Logout
           </button>
         </div>
       </nav>
 
       <main style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        {activeTab === 'documents' ? <DocumentForm /> : <FigureUpload />}
+        {editingDoc ? (
+          <DocumentForm initialData={editingDoc} onCancel={handleCancelEdit} />
+        ) : (
+          <>
+            {activeTab === 'documents' && <DocumentForm onCancel={handleCancelEdit} user={user} />}
+            {activeTab === 'records' && user.role === 'admin' && <DocumentList onEdit={handleEdit} />}
+            {activeTab === 'users' && user.role === 'admin' && <UserList />}
+          </>
+        )}
       </main>
 
       <footer style={{
@@ -88,7 +156,7 @@ function App() {
         color: 'var(--text-muted)',
         borderTop: '1px solid var(--glass-border)'
       }}>
-        <p>&copy; 2024 PatentForge AI. Secure. Reliable. Professional.</p>
+        <p>&copy; 2026 PatentForge AI. Secure. Reliable. Professional.</p>
       </footer>
     </div>
   );
